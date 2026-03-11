@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Hotel Menu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=Fraunces:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+/* ─── Variables ─────────────────────────────────────────── */
+:root {
+  --gold:      #d4a853;
+  --gold-pale: rgba(212,168,83,.1);
+  --bg:        #f4f2ee;
+  --surface:   #ffffff;
+  --card:      #faf9f7;
+  --dark:      #151515;
+  --dark2:     #1e1e1e;
+  --dark3:     #272727;
+  --border:    #e5e0d8;
+  --border2:   #d8d1c7;
+  --text:      #1a1814;
+  --muted:     #6b6560;
+  --muted2:    #9b9690;
+  --green:     #16a34a;
+  --green-bg:  #f0fdf4;
+  --red:       #dc2626;
+  --red-bg:    #fef2f2;
+  --blue:      #2563eb;
+  --blue-bg:   #eff6ff;
+  --sans:      'Sora', system-ui, sans-serif;
+  --serif:     'Fraunces', Georgia, serif;
+  --radius:    10px;
+  --shadow:    0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.04);
+  --shadow-lg: 0 20px 60px rgba(0,0,0,.16);
+  --sidebar-w: 232px;
+}
+
+/* ─── Reset ─────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; }
+body { font-family: var(--sans); background: var(--bg); color: var(--text); height: 100%; -webkit-font-smoothing: antialiased; }
+a { text-decoration: none; color: inherit; }
+button { cursor: pointer; font-family: var(--sans); }
+input, select, textarea { font-family: var(--sans); }
+
+/* ─── Login Screen ──────────────────────────────────────── */
+#loginScreen {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #0f0d0a 0%, #151210 50%, #0a0c0f 100%);
+  padding: 20px;
+}
+.login-card {
+  background: #1a1814; border: 1px solid #2e2a24;
+  border-radius: 16px; padding: 44px 36px; width: 100%; max-width: 380px;
+  text-align: center; box-shadow: 0 40px 80px rgba(0,0,0,.5);
+}
+.login-emblem { font-size: 2.2rem; margin-bottom: 4px; }
+.login-title  { font-family: var(--serif); font-size: 1.5rem; color: var(--gold); margin-bottom: 4px; }
+.login-sub    { font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: #4a4640; margin-bottom: 32px; }
+.login-field  { margin-bottom: 12px; }
+.login-input  {
+  width: 100%; padding: 12px 16px; background: #111;
+  border: 1px solid #2a2620; border-radius: 8px;
+  color: #e8e4dc; font-size: .875rem; outline: none;
+  transition: border-color .2s;
+}
+.login-input:focus { border-color: rgba(212,168,83,.5); }
+.login-input::placeholder { color: #3a3630; }
+.btn-login {
+  width: 100%; margin-top: 8px; padding: 13px;
+  background: var(--gold); border: none; border-radius: 8px;
+  color: #000; font-size: .825rem; font-weight: 600;
+  letter-spacing: .08em; text-transform: uppercase;
+  transition: opacity .2s, transform .1s;
+}
+.btn-login:hover  { opacity: .88; }
+.btn-login:active { transform: scale(.98); }
+.login-error { color: #f87171; font-size: .8rem; margin-top: 12px; display: none; }
+.login-hint  { font-size: .72rem; color: #3a3630; margin-top: 16px; }
+
+/* ─── App Shell ─────────────────────────────────────────── */
+#app { display: none; height: 100vh; }
+.layout { display: flex; height: 100%; }
+
+/* ─── Sidebar ───────────────────────────────────────────── */
+.sidebar {
+  width: var(--sidebar-w); flex-shrink: 0;
+  background: var(--dark); display: flex; flex-direction: column;
+  height: 100vh; position: sticky; top: 0; overflow-y: auto;
+}
+.sidebar-brand {
+  padding: 24px 20px 20px; border-bottom: 1px solid #252220;
+}
+.brand-logo { display: flex; align-items: center; gap: 10px; }
+.brand-icon { font-size: 1.4rem; }
+.brand-name { font-family: var(--serif); font-size: 1.1rem; color: var(--gold); }
+.brand-tag  { font-size: .65rem; color: #3a3630; letter-spacing: .15em; text-transform: uppercase; margin-top: 1px; }
+
+.nav { flex: 1; padding: 16px 10px; }
+.nav-label {
+  font-size: .6rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase;
+  color: #383430; padding: 8px 10px 6px; margin-top: 8px;
+}
+.nav-link {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 10px; border-radius: 7px; margin-bottom: 2px;
+  color: #6a6460; font-size: .825rem; transition: all .18s;
+  border: 1px solid transparent;
+}
+.nav-link:hover { background: #1e1c19; color: #c8c0b4; }
+.nav-link.active { background: var(--gold-pale); color: var(--gold); border-color: rgba(212,168,83,.15); }
+.nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+.nav-badge {
+  margin-left: auto; background: var(--dark3); color: #6a6460;
+  font-size: .65rem; padding: 1px 6px; border-radius: 20px;
+}
+.nav-link.active .nav-badge { background: rgba(212,168,83,.15); color: var(--gold); }
+
+.sidebar-footer {
+  padding: 16px 10px; border-top: 1px solid #1e1c19;
+}
+.admin-chip {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px; border-radius: 8px; background: #1a1814;
+  margin-bottom: 10px;
+}
+.admin-avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--gold-pale); border: 1px solid rgba(212,168,83,.3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .8rem; color: var(--gold);
+}
+.admin-name { font-size: .78rem; color: #9a9490; font-weight: 500; }
+.btn-logout {
+  width: 100%; padding: 9px; background: transparent;
+  border: 1px solid #252220; border-radius: 7px;
+  color: #4a4640; font-size: .78rem; letter-spacing: .04em;
+  transition: all .18s;
+}
+.btn-logout:hover { border-color: #e74c3c66; color: #f87171; }
+
+/* ─── Main ──────────────────────────────────────────────── */
+.main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+
+/* Topbar */
+.topbar {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 0 28px; height: 60px; display: flex; align-items: center;
+  justify-content: space-between; position: sticky; top: 0; z-index: 50;
+  box-shadow: var(--shadow);
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.page-title  { font-family: var(--serif); font-size: 1.3rem; font-weight: 300; }
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+
+/* ─── Buttons ───────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 7px; border: none;
+  font-size: .8rem; font-weight: 500; transition: all .18s;
+  letter-spacing: .02em;
+}
+.btn-primary   { background: var(--gold); color: #000; }
+.btn-primary:hover { opacity: .88; }
+.btn-outline   { background: transparent; border: 1px solid var(--border2); color: var(--muted); }
+.btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+.btn-ghost     { background: transparent; color: var(--muted); }
+.btn-ghost:hover { background: var(--bg); color: var(--text); }
+.btn-danger    { background: var(--red-bg); color: var(--red); border: 1px solid #fecaca; }
+.btn-danger:hover { background: #fee2e2; }
+.btn-success   { background: var(--green-bg); color: var(--green); border: 1px solid #bbf7d0; }
+.btn-sm        { padding: 6px 12px; font-size: .75rem; }
+.btn-icon      { padding: 6px 8px; }
+
+/* ─── Content ───────────────────────────────────────────── */
+.content { padding: 28px; flex: 1; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* ─── Stat Cards ────────────────────────────────────────── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 14px; margin-bottom: 28px;
+}
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px 20px;
+  box-shadow: var(--shadow); transition: box-shadow .2s;
+}
+.stat-card:hover { box-shadow: var(--shadow-md); }
+.stat-label { font-size: .7rem; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.stat-value { font-family: var(--serif); font-size: 2.2rem; font-weight: 300; line-height: 1.1; margin-top: 4px; }
+.stat-sub   { font-size: .72rem; color: var(--muted2); margin-top: 2px; }
+.stat-gold  { color: var(--gold); }
+.stat-green { color: var(--green); }
+.stat-red   { color: var(--red); }
+
+/* ─── Tables ────────────────────────────────────────────── */
+.table-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+}
+.table-card-header {
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.table-card-title { font-weight: 600; font-size: .9rem; }
+.table-card-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.tbl-search {
+  padding: 8px 12px; border: 1px solid var(--border); border-radius: 7px;
+  font-size: .8rem; outline: none; transition: border-color .2s; width: 200px;
+  background: var(--card);
+}
+.tbl-search:focus { border-color: var(--gold); }
+
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  background: var(--card); padding: 10px 16px; text-align: left;
+  font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--muted); border-bottom: 1px solid var(--border);
+}
+tbody tr { border-bottom: 1px solid var(--border); transition: background .12s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--card); }
+td { padding: 12px 16px; font-size: .83rem; vertical-align: middle; }
+td .cell-name { font-weight: 500; }
+td .cell-sub  { font-size: .72rem; color: var(--muted2); margin-top: 1px; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.thumb { width: 42px; height: 42px; border-radius: 6px; object-fit: cover; }
+.thumb-placeholder {
+  width: 42px; height: 42px; border-radius: 6px;
+  background: var(--bg); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem;
+}
+
+.badge {
+  display: inline-block; padding: 3px 8px; border-radius: 20px;
+  font-size: .67rem; font-weight: 600; letter-spacing: .04em;
+}
+.badge-green  { background: var(--green-bg); color: var(--green); }
+.badge-red    { background: var(--red-bg);   color: var(--red);   }
+.badge-gold   { background: var(--gold-pale); color: #a07828; }
+.badge-blue   { background: var(--blue-bg);  color: var(--blue);  }
+.badge-gray   { background: #f1f0ee; color: var(--muted); }
+
+.tbl-empty { text-align: center; padding: 48px; color: var(--muted2); font-size: .875rem; }
+
+/* ─── Form Layout ───────────────────────────────────────── */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-grid .span2 { grid-column: 1/-1; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-label { font-size: .78rem; font-weight: 500; color: var(--text); }
+.form-hint  { font-size: .7rem; color: var(--muted2); }
+.form-input, .form-select, .form-textarea {
+  padding: 10px 12px; border: 1px solid var(--border);
+  border-radius: 7px; font-size: .85rem; color: var(--text);
+  background: var(--surface); outline: none;
+  transition: border-color .18s, box-shadow .18s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(212,168,83,.1);
+}
+.form-textarea { resize: vertical; min-height: 80px; }
+.form-input[type="color"] { height: 42px; padding: 4px 8px; cursor: pointer; }
+.img-preview  { width: 100%; height: 130px; object-fit: cover; border-radius: 7px; border: 1px solid var(--border); margin-top: 6px; }
+
+/* Toggle */
+.toggle-group { display: flex; align-items: center; gap: 10px; }
+.toggle { position: relative; display: inline-block; width: 40px; height: 22px; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.slider {
+  position: absolute; inset: 0; background: #d1cdc7; border-radius: 22px; cursor: pointer;
+  transition: background .2s;
+}
+.slider::before {
+  content: ''; position: absolute;
+  height: 16px; width: 16px; left: 3px; bottom: 3px;
+  background: white; border-radius: 50%; transition: transform .2s;
+  box-shadow: 0 1px 3px rgba(0,0,0,.15);
+}
+input:checked + .slider { background: var(--gold); }
+input:checked + .slider::before { transform: translateX(18px); }
+.toggle-label { font-size: .83rem; color: var(--muted); }
+
+/* ─── Modal ─────────────────────────────────────────────── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,.45); backdrop-filter: blur(4px);
+  align-items: center; justify-content: center; padding: 16px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface); border-radius: 14px;
+  width: 100%; max-width: 580px; max-height: 92vh; overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  animation: modalIn .22s ease;
+}
+.modal.narrow { max-width: 420px; }
+.modal-head {
+  padding: 20px 24px 16px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; background: var(--surface); z-index: 1;
+}
+.modal-head h3 { font-family: var(--serif); font-size: 1.15rem; font-weight: 300; }
+.modal-close {
+  background: none; border: none; font-size: 1.3rem; color: var(--muted);
+  width: 28px; height: 28px; border-radius: 50%; display: flex;
+  align-items: center; justify-content: center; transition: background .15s;
+}
+.modal-close:hover { background: var(--bg); }
+.modal-body { padding: 20px 24px; }
+.modal-foot {
+  padding: 14px 24px; border-top: 1px solid var(--border);
+  display: flex; justify-content: flex-end; gap: 8px;
+  position: sticky; bottom: 0; background: var(--surface);
+}
+
+/* ─── Confirm Dialog ────────────────────────────────────── */
+.confirm-overlay {
+  display: none; position: fixed; inset: 0; z-index: 300;
+  background: rgba(0,0,0,.5); align-items: center; justify-content: center; padding: 16px;
+}
+.confirm-overlay.open { display: flex; }
+.confirm-box {
+  background: var(--surface); border-radius: 12px; padding: 28px 24px;
+  max-width: 360px; width: 100%; text-align: center; box-shadow: var(--shadow-lg);
+  animation: modalIn .2s ease;
+}
+.confirm-icon { font-size: 2.2rem; margin-bottom: 12px; }
+.confirm-box h3 { font-family: var(--serif); font-size: 1.15rem; margin-bottom: 8px; }
+.confirm-box p  { font-size: .84rem; color: var(--muted); margin-bottom: 22px; line-height: 1.5; }
+.confirm-acts   { display: flex; gap: 10px; justify-content: center; }
+
+/* ─── Toast ─────────────────────────────────────────────── */
+.toast-stack { position: fixed; bottom: 24px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  padding: 12px 18px; border-radius: 8px;
+  font-size: .825rem; font-weight: 500;
+  box-shadow: 0 4px 20px rgba(0,0,0,.15);
+  transform: translateX(110%); opacity: 0;
+  transition: transform .3s cubic-bezier(.4,0,.2,1), opacity .3s;
+  max-width: 320px;
+}
+.toast.show { transform: translateX(0); opacity: 1; }
+.toast.success { background: #f0fdf4; color: var(--green); border: 1px solid #bbf7d0; }
+.toast.error   { background: #fef2f2; color: var(--red);   border: 1px solid #fecaca; }
+.toast.info    { background: var(--blue-bg); color: var(--blue); border: 1px solid #bfdbfe; }
+
+/* ─── Settings Page ─────────────────────────────────────── */
+.settings-wrap { max-width: 640px; }
+.settings-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); margin-bottom: 20px;
+}
+.settings-card-head { padding: 16px 20px; border-bottom: 1px solid var(--border); font-weight: 600; font-size: .9rem; }
+.settings-card-body { padding: 20px; }
+
+/* ─── QR Page ───────────────────────────────────────────── */
+.qr-wrap { max-width: 500px; text-align: center; }
+.qr-box {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 32px; box-shadow: var(--shadow);
+  display: inline-block;
+}
+.qr-box img { display: block; }
+.qr-url { font-size: .78rem; color: var(--muted); margin: 16px 0; word-break: break-all; }
+.qr-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+
+/* ─── Animations ────────────────────────────────────────── */
+@keyframes modalIn {
+  from { opacity:0; transform:scale(.95) translateY(8px); }
+  to   { opacity:1; transform:scale(1) translateY(0); }
+}
+
+/* ─── Responsive ────────────────────────────────────────── */
+@media (max-width: 700px) {
+  .sidebar { position: fixed; left: 0; top: 0; bottom: 0; z-index: 200; transform: translateX(-100%); transition: transform .3s; }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .content { padding: 16px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .topbar { padding: 0 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ LOGIN ═══════════════════════════════════════════════ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-emblem">🏨</div>
+    <div class="login-title">Hotel Menu Admin</div>
+    <div class="login-sub">Management Dashboard</div>
+    <div class="login-field">
+      <input id="lUser" class="login-input" type="text" placeholder="Username" autocomplete="username"
+             onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="login-field">
+      <input id="lPass" class="login-input" type="password" placeholder="Password" autocomplete="current-password"
+             onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn-login" onclick="doLogin()" id="loginBtn">Sign In →</button>
+    <div class="login-error" id="loginErr">Invalid username or password</div>
+    <div class="login-hint" id="loginHint"></div>
+  </div>
+</div>
+
+<!-- ═══ APP ══════════════════════════════════════════════════ -->
+<div id="app">
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-logo">
+        <span class="brand-icon">🍽️</span>
+        <div>
+          <div class="brand-name">MenuAdmin</div>
+          <div class="brand-tag">Hotel Dashboard</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-label">Overview</div>
+      <a class="nav-link active" onclick="nav('dashboard')" href="#">
+        <span class="nav-icon">📊</span> Dashboard
+      </a>
+
+      <div class="nav-label" style="margin-top:12px">Menu</div>
+      <a class="nav-link" onclick="nav('dishes')" href="#">
+        <span class="nav-icon">🍽️</span> Dishes
+        <span class="nav-badge" id="navBadgeDishes">0</span>
+      </a>
+      <a class="nav-link" onclick="nav('categories')" href="#">
+        <span class="nav-icon">📁</span> Categories
+        <span class="nav-badge" id="navBadgeCats">0</span>
+      </a>
+
+      <div class="nav-label" style="margin-top:12px">Configuration</div>
+      <a class="nav-link" onclick="nav('settings')" href="#">
+        <span class="nav-icon">⚙️</span> Hotel Settings
+      </a>
+      <a class="nav-link" onclick="nav('qr')" href="#">
+        <span class="nav-icon">📷</span> QR Code
+      </a>
+      <a class="nav-link" href="/menu" target="_blank">
+        <span class="nav-icon">👁️</span> Preview Menu
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="admin-chip">
+        <div class="admin-avatar">A</div>
+        <div class="admin-name" id="adminName">admin</div>
+      </div>
+      <button class="btn-logout" onclick="logout()">Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title" id="pageTitle">Dashboard</h1>
+      </div>
+      <div class="topbar-right" id="topbarActions"></div>
+    </div>
+
+    <div class="content">
+
+      <!-- ── Dashboard ─────────────────────────────────── -->
+      <div class="page active" id="page-dashboard">
+        <div class="stats-row" id="statsRow">
+          <div class="stat-card"><div class="stat-label">Total Dishes</div><div class="stat-value stat-gold" id="st-total">—</div></div>
+          <div class="stat-card"><div class="stat-label">Available</div><div class="stat-value stat-green" id="st-avail">—</div></div>
+          <div class="stat-card"><div class="stat-label">Hidden</div><div class="stat-value stat-red" id="st-hidden">—</div></div>
+          <div class="stat-card"><div class="stat-label">Specials</div><div class="stat-value stat-gold" id="st-specials">—</div></div>
+          <div class="stat-card"><div class="stat-label">Categories</div><div class="stat-value" id="st-cats">—</div></div>
+        </div>
+        <div class="table-card">
+          <div class="table-card-header"><span class="table-card-title">Recent Dishes</span></div>
+          <table><thead><tr><th>Dish</th><th>Category</th><th>Price</th><th>Status</th><th>Added</th></tr></thead>
+          <tbody id="dashTable"></tbody></table>
+        </div>
+      </div>
+
+      <!-- ── Dishes ─────────────────────────────────────── -->
+      <div class="page" id="page-dishes">
+        <div class="table-card">
+          <div class="table-card-header">
+            <span class="table-card-title">All Dishes</span>
+            <div class="table-card-actions">
+              <input class="tbl-search" id="dishSearch" placeholder="Search dishes…" oninput="filterDishes()">
+              <select class="form-select" id="dishCatFilter" onchange="filterDishes()" style="width:150px;font-size:.78rem;padding:7px 10px">
+                <option value="">All categories</option>
+              </select>
+              <button class="btn btn-primary btn-sm" onclick="openDishModal()">+ Add Dish</button>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Status</th><th>Badge</th><th style="text-align:right">Actions</th></tr></thead>
+            <tbody id="dishTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── Categories ────────────────────────────────── -->
+      <div class="page" id="page-categories">
+        <div class="table-card">
+          <div class="table-card-header">
+            <span class="table-card-title">Categories</span>
+            <div class="table-card-actions">
+              <button class="btn btn-primary btn-sm" onclick="openCatModal()">+ Add Category</button>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Icon</th><th>Name</th><th>Description</th><th>Items</th><th>Order</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead>
+            <tbody id="catTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── Settings ──────────────────────────────────── -->
+      <div class="page" id="page-settings">
+        <div class="settings-wrap">
+          <form id="settingsForm" onsubmit="saveSettings(event)">
+
+            <div class="settings-card">
+              <div class="settings-card-head">🏨 Hotel Identity</div>
+              <div class="settings-card-body">
+                <div class="form-grid">
+                  <div class="form-group span2">
+                    <label class="form-label">Hotel Name</label>
+                    <input class="form-input" id="s-name" required>
+                  </div>
+                  <div class="form-group span2">
+                    <label class="form-label">Tagline</label>
+                    <input class="form-input" id="s-tagline">
+                  </div>
+                  <div class="form-group span2">
+                    <label class="form-label">Welcome Message (shown to guests)</label>
+                    <textarea class="form-textarea" id="s-welcome"></textarea>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Accent Color</label>
+                    <input class="form-input" type="color" id="s-color">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Logo</label>
+                    <input class="form-input" type="file" id="s-logo" accept="image/*" onchange="previewFile(this,'s-logo-preview')">
+                    <img class="img-preview" id="s-logo-preview" style="display:none">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <div class="settings-card-head">💳 Pricing</div>
+              <div class="settings-card-body">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label">Currency Symbol</label>
+                    <input class="form-input" id="s-currency" maxlength="5" placeholder="$">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Currency Position</label>
+                    <select class="form-select" id="s-currpos">
+                      <option value="before">Before ($ 10.00)</option>
+                      <option value="after">After (10.00 $)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <div class="settings-card-head">📞 Contact & Info</div>
+              <div class="settings-card-body">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label">Open Hours</label>
+                    <input class="form-input" id="s-hours" placeholder="7:00 AM – 11:00 PM">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Phone</label>
+                    <input class="form-input" id="s-phone">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input class="form-input" id="s-email" type="email">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">WiFi Network Name</label>
+                    <input class="form-input" id="s-wifi-network" placeholder="e.g. GrandPalace_Guest">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">WiFi Password</label>
+                    <input class="form-input" id="s-wifi-password" placeholder="e.g. 12345678">
+                  </div>
+                  <div class="form-group span2">
+                    <label class="form-label">Address</label>
+                    <input class="form-input" id="s-address">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;padding:13px;font-size:.875rem">
+              💾 Save Settings
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- ── QR Code ────────────────────────────────────── -->
+      <div class="page" id="page-qr">
+        <div class="qr-wrap">
+          <h2 style="font-family:var(--serif);font-weight:300;font-size:1.6rem;margin-bottom:6px">QR Code for Guests</h2>
+          <p style="color:var(--muted);font-size:.84rem;margin-bottom:28px">
+            Print this and place it on each table. When guests scan it, your menu opens instantly in their browser — no app needed.
+          </p>
+          <div class="qr-box">
+            <img id="qrImg" width="220" height="220" alt="QR Code">
+          </div>
+          <div class="qr-url" id="qrUrl"></div>
+          <div class="qr-actions">
+            <button class="btn btn-primary" onclick="downloadQR()">⬇ Download PNG</button>
+            <button class="btn btn-outline" onclick="window.open(document.getElementById('qrUrl').textContent,'_blank')">↗ Open Menu</button>
+          </div>
+          <div style="margin-top:28px;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);font-size:.8rem;color:var(--muted);text-align:left">
+            <strong style="color:var(--text);display:block;margin-bottom:6px">💡 How to use</strong>
+            1. Download the QR image above<br>
+            2. Print and laminate one per table<br>
+            3. Guests scan → menu appears on their phone<br>
+            4. Any changes you make in admin appear immediately
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /layout -->
+</div><!-- /app -->
+
+<!-- ═══ DISH MODAL ═══════════════════════════════════════════ -->
+<div class="modal-overlay" id="dishModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="dishModalTitle">Add Dish</h3>
+      <button class="modal-close" onclick="closeModal('dishModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group span2">
+          <label class="form-label">Dish Name *</label>
+          <input class="form-input" id="d-name" placeholder="e.g. Grilled Sea Bass" required>
+        </div>
+        <div class="form-group span2">
+          <label class="form-label">Description</label>
+          <textarea class="form-textarea" id="d-desc" placeholder="Describe the dish…"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Price *</label>
+          <input class="form-input" id="d-price" type="number" step="0.01" min="0" placeholder="0.00">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category *</label>
+          <select class="form-select" id="d-cat"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Prep Time (minutes)</label>
+          <input class="form-input" id="d-prep" type="number" min="0" value="15">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Calories (optional)</label>
+          <input class="form-input" id="d-cal" type="number" min="0" placeholder="e.g. 520">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Badge / Label</label>
+          <select class="form-select" id="d-badge">
+            <option value="">None</option>
+            <option value="popular">Popular</option>
+            <option value="chef special">Chef Special</option>
+            <option value="new">New</option>
+            <option value="healthy">Healthy</option>
+            <option value="premium">Premium</option>
+            <option value="spicy">Spicy</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Display Order</label>
+          <input class="form-input" id="d-order" type="number" value="0">
+        </div>
+        <div class="form-group span2">
+          <label class="form-label">Tags <span class="form-hint">— comma separated</span></label>
+          <input class="form-input" id="d-tags" placeholder="vegan, gluten-free, vegetarian…">
+        </div>
+        <div class="form-group span2">
+          <label class="form-label">Allergens <span class="form-hint">— comma separated</span></label>
+          <input class="form-input" id="d-allergens" placeholder="nuts, dairy, gluten…">
+        </div>
+        <div class="form-group span2">
+          <label class="form-label">Dish Image</label>
+          <input class="form-input" type="file" id="d-img" accept="image/*" onchange="previewFile(this,'d-img-preview')">
+          <img class="img-preview" id="d-img-preview" style="display:none">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Availability</label>
+          <div class="toggle-group">
+            <label class="toggle"><input type="checkbox" id="d-avail" checked><span class="slider"></span></label>
+            <span class="toggle-label" id="d-avail-lbl">Visible on menu</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('dishModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveDish()" id="dishSaveBtn">Save Dish</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CATEGORY MODAL ══════════════════════════════════════ -->
+<div class="modal-overlay" id="catModal">
+  <div class="modal narrow">
+    <div class="modal-head">
+      <h3 id="catModalTitle">Add Category</h3>
+      <button class="modal-close" onclick="closeModal('catModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Emoji Icon</label>
+          <input class="form-input" id="c-icon" placeholder="🍽️" maxlength="4" style="font-size:1.3rem">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Display Order</label>
+          <input class="form-input" id="c-order" type="number" value="0">
+        </div>
+        <div class="form-group span2">
+          <label class="form-label">Name *</label>
+          <input class="form-input" id="c-name" placeholder="e.g. Main Course">
+        </div>
+        <div class="form-group span2">
+          <label class="form-label">Color (accent)</label>
+          <input class="form-input" type="color" id="c-color" value="#d4a853">
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('catModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCat()">Save Category</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CONFIRM DIALOG ═══════════════════════════════════════ -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon">⚠️</div>
+    <h3 id="confirmTitle">Delete item?</h3>
+    <p id="confirmMsg">This action cannot be undone.</p>
+    <div class="confirm-acts">
+      <button class="btn btn-outline" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-danger" onclick="runConfirm()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TOAST STACK ══════════════════════════════════════════ -->
+<div class="toast-stack" id="toastStack"></div>
+
+<!-- ═══ SCRIPT ══════════════════════════════════════════════ -->
+<script>
+/* ── State ──────────────────────────────────────────────── */
+const A = {
+  token: localStorage.getItem('hmToken'),
+  username: '',
+  dishes: [],
+  categories: [],
+  settings: {},
+  currentPage: 'dashboard',
+  editingDish: null,
+  editingCat: null,
+  confirmCb: null,
+};
+
+/* ════════════════════════════════════════════════════════════
+   AUTH
+══════════════════════════════════════════════════════════════*/
+async function doLogin() {
+  const btn = document.getElementById('loginBtn');
+  const u = document.getElementById('lUser').value.trim();
+  const p = document.getElementById('lPass').value;
+  if (!u || !p) return;
+  btn.textContent = '…'; btn.disabled = true;
+
+  try {
+    // Check if first-ever setup needed
+    const chk = await fetch('/api/auth/setup-needed').then(r => r.json());
+    if (chk.setupNeeded) {
+      const s = await fetch('/api/auth/setup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: u, password: p }),
+      }).then(r => r.json());
+      if (!s.success) throw new Error(s.message);
+      setToken(s.token, s.username);
+      return;
+    }
+
+    const r = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: u, password: p }),
+    }).then(r => r.json());
+
+    if (!r.success) throw new Error(r.message);
+    setToken(r.token, r.username);
+  } catch (err) {
+    document.getElementById('loginErr').style.display = 'block';
+    document.getElementById('loginErr').textContent = err.message || 'Login failed';
+    setTimeout(() => document.getElementById('loginErr').style.display = 'none', 3000);
+  } finally {
+    btn.textContent = 'Sign In →'; btn.disabled = false;
+  }
+}
+
+function setToken(token, username) {
+  A.token = token; A.username = username;
+  localStorage.setItem('hmToken', token);
+  startApp();
+}
+
+function logout() {
+  localStorage.removeItem('hmToken');
+  location.reload();
+}
+
+const api = async (method, url, body, isForm = false) => {
+  const opts = {
+    method,
+    headers: { Authorization: `Bearer ${A.token}` },
+  };
+  if (body) {
+    if (isForm) opts.body = body;
+    else { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+  }
+  const res = await fetch(url, opts);
+  const data = await res.json();
+  if (!data.success && res.status === 401) { logout(); return null; }
+  return data;
+};
+
+/* ════════════════════════════════════════════════════════════
+   BOOT
+══════════════════════════════════════════════════════════════*/
+async function startApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('adminName').textContent = A.username;
+
+  // Check if setup needed hint
+  const chk = await fetch('/api/auth/setup-needed').then(r => r.json());
+  if (chk.setupNeeded) {
+    document.getElementById('loginHint').textContent = 'First run: this username/password will become your admin credentials.';
+  }
+
+  await loadAll();
+  nav('dashboard');
+  buildQR();
+}
+
+async function loadAll() {
+  const [catR, dishR, settR] = await Promise.all([
+    fetch('/api/categories?all=true').then(r => r.json()),
+    fetch('/api/menu/admin', { headers: { Authorization: `Bearer ${A.token}` } }).then(r => r.json()),
+    fetch('/api/settings').then(r => r.json()),
+  ]);
+  A.categories = catR.data  || [];
+  A.dishes     = dishR.data || [];
+  A.settings   = settR.data || {};
+
+  // Update nav badges
+  document.getElementById('navBadgeDishes').textContent = A.dishes.length;
+  document.getElementById('navBadgeCats').textContent   = A.categories.length;
+}
+
+/* ════════════════════════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════════════════════════*/
+const PAGE_TITLES = {
+  dashboard: 'Dashboard', dishes: 'Dishes', categories: 'Categories',
+  settings: 'Hotel Settings', qr: 'QR Code',
+};
+function nav(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  document.getElementById(`page-${page}`).classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l => {
+    if (l.getAttribute('onclick')?.includes(`'${page}'`)) l.classList.add('active');
+  });
+  document.getElementById('pageTitle').textContent = PAGE_TITLES[page] || page;
+  A.currentPage = page;
+
+  // Page-specific actions
+  const acts = document.getElementById('topbarActions');
+  acts.innerHTML = '';
+  if (page === 'dishes') {
+    acts.innerHTML = `<button class="btn btn-primary btn-sm" onclick="openDishModal()">+ Add Dish</button>`;
+    renderDishes();
+    buildDishCatFilter();
+  }
+  if (page === 'categories') { renderCats(); }
+  if (page === 'dashboard')  { renderDashboard(); }
+  if (page === 'settings')   { fillSettings(); }
+}
+
+/* ════════════════════════════════════════════════════════════
+   DASHBOARD
+══════════════════════════════════════════════════════════════*/
+function renderDashboard() {
+  document.getElementById('st-total').textContent   = A.dishes.length;
+  document.getElementById('st-avail').textContent   = A.dishes.filter(d => d.isAvailable).length;
+  document.getElementById('st-hidden').textContent  = A.dishes.filter(d => !d.isAvailable).length;
+  document.getElementById('st-specials').textContent= A.dishes.filter(d => d.badge === 'chef special' || d.badge === 'popular').length;
+  document.getElementById('st-cats').textContent    = A.categories.length;
+
+  const recent = A.dishes.slice(0, 10);
+  document.getElementById('dashTable').innerHTML = !recent.length
+    ? `<tr><td colspan="5" class="tbl-empty">No dishes yet. Add your first dish!</td></tr>`
+    : recent.map(d => `
+      <tr>
+        <td><div class="cell-name">${esc(d.name)}</div>
+            ${d.description ? `<div class="cell-sub">${esc(d.description)}</div>` : ''}</td>
+        <td>${d.category ? `${d.category.icon} ${esc(d.category.name)}` : '—'}</td>
+        <td><strong>${fmtPrice(d.price)}</strong></td>
+        <td><span class="badge ${d.isAvailable ? 'badge-green' : 'badge-red'}">${d.isAvailable ? 'Available' : 'Hidden'}</span></td>
+        <td style="color:var(--muted2);font-size:.75rem">${new Date(d.createdAt).toLocaleDateString()}</td>
+      </tr>`).join('');
+}
+
+/* ════════════════════════════════════════════════════════════
+   DISHES
+══════════════════════════════════════════════════════════════*/
+function buildDishCatFilter() {
+  const sel = document.getElementById('dishCatFilter');
+  sel.innerHTML = '<option value="">All categories</option>' +
+    A.categories.map(c => `<option value="${c._id}">${c.icon} ${c.name}</option>`).join('');
+}
+
+function filterDishes() {
+  const q   = document.getElementById('dishSearch').value.toLowerCase();
+  const cat = document.getElementById('dishCatFilter').value;
+  const filtered = A.dishes.filter(d =>
+    (!q || d.name.toLowerCase().includes(q) || (d.description||'').toLowerCase().includes(q)) &&
+    (!cat || d.category?._id === cat)
+  );
+  renderDishes(filtered);
+}
+
+function renderDishes(list = A.dishes) {
+  const tbody = document.getElementById('dishTable');
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="7" class="tbl-empty">No dishes found. Click "+ Add Dish" to get started.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(d => `
+    <tr>
+      <td>${d.image
+        ? `<img class="thumb" src="${d.image}" alt="${esc(d.name)}">`
+        : `<div class="thumb-placeholder">${d.category?.icon || '🍽️'}</div>`}</td>
+      <td>
+        <div class="cell-name">${esc(d.name)}</div>
+        ${d.description ? `<div class="cell-sub">${esc(d.description)}</div>` : ''}
+      </td>
+      <td>${d.category ? `<span style="font-size:.82rem">${d.category.icon} ${esc(d.category.name)}</span>` : '<span style="color:var(--muted2)">—</span>'}</td>
+      <td><strong>${fmtPrice(d.price)}</strong></td>
+      <td>
+        <span class="badge ${d.isAvailable ? 'badge-green' : 'badge-red'}"
+          style="cursor:pointer" title="Click to toggle"
+          onclick="toggleAvail('${d._id}', this, event)">
+          ${d.isAvailable ? 'Available' : 'Hidden'}
+        </span>
+      </td>
+      <td>${d.badge ? `<span class="badge badge-gold">${d.badge}</span>` : '<span style="color:var(--muted2);font-size:.75rem">—</span>'}</td>
+      <td style="text-align:right">
+        <button class="btn btn-outline btn-sm btn-icon" onclick="openDishModal('${d._id}')" title="Edit">✏️</button>
+        <button class="btn btn-danger btn-sm btn-icon" onclick="confirmDel('dish','${d._id}','${esc(d.name)}')" title="Delete">🗑️</button>
+      </td>
+    </tr>`).join('');
+}
+
+async function toggleAvail(id, el, ev) {
+  ev.stopPropagation();
+  const r = await api('PATCH', `/api/menu/${id}/availability`);
+  if (!r?.success) return;
+  const avail = r.data.isAvailable;
+  const d = A.dishes.find(x => x._id === id);
+  if (d) d.isAvailable = avail;
+  el.className = `badge ${avail ? 'badge-green' : 'badge-red'}`;
+  el.textContent = avail ? 'Available' : 'Hidden';
+  toast(avail ? 'Dish is now visible' : 'Dish hidden from menu', 'success');
+  renderDashboard();
+}
+
+/* ─── Dish Modal ─────────────────────────────────────────── */
+function openDishModal(id = null) {
+  A.editingDish = id ? A.dishes.find(d => d._id === id) : null;
+  const d = A.editingDish;
+
+  document.getElementById('dishModalTitle').textContent = d ? `Edit: ${d.name}` : 'Add New Dish';
+  document.getElementById('dishSaveBtn').textContent    = d ? 'Update Dish' : 'Save Dish';
+
+  document.getElementById('d-name').value     = d?.name        || '';
+  document.getElementById('d-desc').value     = d?.description || '';
+  document.getElementById('d-price').value    = d?.price       || '';
+  document.getElementById('d-prep').value     = d?.prepTime    || 15;
+  document.getElementById('d-cal').value      = d?.calories    || '';
+  document.getElementById('d-order').value    = d?.order       || 0;
+  document.getElementById('d-tags').value     = (d?.tags || []).join(', ');
+  document.getElementById('d-allergens').value= (d?.allergens || []).join(', ');
+  document.getElementById('d-avail').checked  = d ? d.isAvailable : true;
+  document.getElementById('d-avail-lbl').textContent = (d ? d.isAvailable : true) ? 'Visible on menu' : 'Hidden from menu';
+  document.getElementById('d-img').value      = '';
+  const prev = document.getElementById('d-img-preview');
+  if (d?.image) { prev.src = d.image; prev.style.display = 'block'; }
+  else prev.style.display = 'none';
+
+  // Toggle label
+  document.getElementById('d-avail').onchange = function() {
+    document.getElementById('d-avail-lbl').textContent = this.checked ? 'Visible on menu' : 'Hidden from menu';
+  };
+
+  // Category select
+  document.getElementById('d-badge').value = d?.badge || '';
+
+  const catSel = document.getElementById('d-cat');
+  catSel.innerHTML = '<option value="">— Select category —</option>' +
+    A.categories.map(c => `<option value="${c._id}" ${d?.category?._id === c._id ? 'selected' : ''}>${c.icon} ${c.name}</option>`).join('');
+
+  openModal('dishModal');
+}
+
+async function saveDish() {
+  const name  = document.getElementById('d-name').value.trim();
+  const price = document.getElementById('d-price').value;
+  const cat   = document.getElementById('d-cat').value;
+
+  if (!name || !price || !cat) {
+    toast('Name, price and category are required', 'error'); return;
+  }
+
+  const fd = new FormData();
+  fd.append('name',        name);
+  fd.append('description', document.getElementById('d-desc').value);
+  fd.append('price',       price);
+  fd.append('category',    cat);
+  fd.append('prepTime',    document.getElementById('d-prep').value);
+  fd.append('calories',    document.getElementById('d-cal').value);
+  fd.append('badge',       document.getElementById('d-badge').value);
+  fd.append('order',       document.getElementById('d-order').value);
+  fd.append('isAvailable', document.getElementById('d-avail').checked);
+
+  const rawTags = document.getElementById('d-tags').value;
+  const tags = rawTags ? rawTags.split(',').map(t => t.trim()).filter(Boolean) : [];
+  fd.append('tags', JSON.stringify(tags));
+
+  const rawAll = document.getElementById('d-allergens').value;
+  const allergens = rawAll ? rawAll.split(',').map(t => t.trim()).filter(Boolean) : [];
+  fd.append('allergens', JSON.stringify(allergens));
+
+  const img = document.getElementById('d-img').files[0];
+  if (img) fd.append('image', img);
+
+  document.getElementById('dishSaveBtn').textContent = 'Saving…';
+  document.getElementById('dishSaveBtn').disabled = true;
+
+  try {
+    const url    = A.editingDish ? `/api/menu/${A.editingDish._id}` : '/api/menu';
+    const method = A.editingDish ? 'PUT' : 'POST';
+    const r      = await api(method, url, fd, true);
+
+    if (!r?.success) throw new Error(r?.message || 'Failed to save');
+    closeModal('dishModal');
+    await loadAll();
+    renderDishes();
+    renderDashboard();
+    buildDishCatFilter();
+    toast(A.editingDish ? 'Dish updated!' : 'Dish added!', 'success');
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    document.getElementById('dishSaveBtn').textContent = A.editingDish ? 'Update Dish' : 'Save Dish';
+    document.getElementById('dishSaveBtn').disabled = false;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   CATEGORIES
+══════════════════════════════════════════════════════════════*/
+function renderCats() {
+  const tbody = document.getElementById('catTable');
+  if (!A.categories.length) {
+    tbody.innerHTML = `<tr><td colspan="7" class="tbl-empty">No categories yet. Add one to start building your menu.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = A.categories.map(c => `
+    <tr>
+      <td style="font-size:1.5rem;line-height:1">${c.icon}</td>
+      <td><div class="cell-name">${esc(c.name)}</div></td>
+      <td style="color:var(--muted2);font-size:.8rem">${c.description ? esc(c.description) : '—'}</td>
+      <td><span class="badge badge-blue">${A.dishes.filter(d => d.category?._id === c._id).length}</span></td>
+      <td style="color:var(--muted2)">${c.order}</td>
+      <td><span class="badge ${c.isActive ? 'badge-green' : 'badge-gray'}">${c.isActive ? 'Active' : 'Hidden'}</span></td>
+      <td style="text-align:right">
+        <button class="btn btn-outline btn-sm btn-icon" onclick="openCatModal('${c._id}')">✏️</button>
+        <button class="btn btn-danger btn-sm btn-icon" onclick="confirmDel('cat','${c._id}','${esc(c.name)}')">🗑️</button>
+      </td>
+    </tr>`).join('');
+}
+
+function openCatModal(id = null) {
+  A.editingCat = id ? A.categories.find(c => c._id === id) : null;
+  const c = A.editingCat;
+  document.getElementById('catModalTitle').textContent = c ? `Edit: ${c.name}` : 'Add Category';
+  document.getElementById('c-name').value  = c?.name  || '';
+  document.getElementById('c-icon').value  = c?.icon  || '🍽️';
+  document.getElementById('c-color').value = c?.color || '#d4a853';
+  document.getElementById('c-order').value = c?.order || 0;
+  openModal('catModal');
+}
+
+async function saveCat() {
+  const name = document.getElementById('c-name').value.trim();
+  if (!name) { toast('Name is required', 'error'); return; }
+  const body = {
+    name,
+    icon:  document.getElementById('c-icon').value  || '🍽️',
+    color: document.getElementById('c-color').value || '#d4a853',
+    order: parseInt(document.getElementById('c-order').value) || 0,
+    isActive: true,
+  };
+  const url    = A.editingCat ? `/api/categories/${A.editingCat._id}` : '/api/categories';
+  const method = A.editingCat ? 'PUT' : 'POST';
+  const r = await api(method, url, body);
+  if (!r?.success) { toast(r?.message || 'Error', 'error'); return; }
+  closeModal('catModal');
+  await loadAll();
+  renderCats();
+  toast(A.editingCat ? 'Category updated!' : 'Category added!', 'success');
+}
+
+/* ════════════════════════════════════════════════════════════
+   SETTINGS
+══════════════════════════════════════════════════════════════*/
+function fillSettings() {
+  const s = A.settings;
+  document.getElementById('s-name').value    = s.hotelName    || '';
+  document.getElementById('s-tagline').value = s.tagline      || '';
+  document.getElementById('s-welcome').value = s.welcomeMessage || '';
+  document.getElementById('s-color').value   = s.accentColor  || '#d4a853';
+  document.getElementById('s-currency').value= s.currency     || '$';
+  document.getElementById('s-currpos').value = s.currencyPosition || 'before';
+  document.getElementById('s-hours').value   = s.openHours    || '';
+  document.getElementById('s-phone').value   = s.phone        || '';
+  document.getElementById('s-email').value   = s.email        || '';
+  document.getElementById('s-wifi-network').value = (s.wifi && s.wifi.network) ? s.wifi.network : '';
+  document.getElementById('s-wifi-password').value = (s.wifi && s.wifi.password) ? s.wifi.password : '';
+  document.getElementById('s-address').value = s.address      || '';
+  if (s.logo) {
+    const el = document.getElementById('s-logo-preview');
+    el.src = s.logo; el.style.display = 'block';
+  }
+}
+
+async function saveSettings(e) {
+  e.preventDefault();
+  const fd = new FormData();
+  fd.append('hotelName',        document.getElementById('s-name').value);
+  fd.append('tagline',          document.getElementById('s-tagline').value);
+  fd.append('welcomeMessage',   document.getElementById('s-welcome').value);
+  fd.append('accentColor',      document.getElementById('s-color').value);
+  fd.append('currency',         document.getElementById('s-currency').value);
+  fd.append('currencyPosition', document.getElementById('s-currpos').value);
+  fd.append('openHours',        document.getElementById('s-hours').value);
+  fd.append('phone',            document.getElementById('s-phone').value);
+  fd.append('email',            document.getElementById('s-email').value);
+  fd.append('wifi', JSON.stringify({ network: document.getElementById('s-wifi-network').value, password: document.getElementById('s-wifi-password').value }));
+  fd.append('address',          document.getElementById('s-address').value);
+  const logo = document.getElementById('s-logo').files[0];
+  if (logo) fd.append('logo', logo);
+
+  const r = await api('PUT', '/api/settings', fd, true);
+  if (!r?.success) { toast(r?.message || 'Error saving', 'error'); return; }
+  A.settings = r.data;
+  toast('Settings saved! Changes are live on the menu.', 'success');
+}
+
+/* ════════════════════════════════════════════════════════════
+   QR CODE
+══════════════════════════════════════════════════════════════*/
+function buildQR() {
+  const url = `${location.origin}/menu`;
+  document.getElementById('qrUrl').textContent = url;
+  const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(url)}&color=151515&bgcolor=ffffff&margin=2&qzone=1`;
+  document.getElementById('qrImg').src = qrSrc;
+}
+
+function downloadQR() {
+  const a = document.createElement('a');
+  a.href = document.getElementById('qrImg').src;
+  a.download = 'hotel-menu-qr.png';
+  a.click();
+}
+
+/* ════════════════════════════════════════════════════════════
+   DELETE CONFIRM
+══════════════════════════════════════════════════════════════*/
+function confirmDel(type, id, name) {
+  document.getElementById('confirmTitle').textContent = `Delete "${name}"?`;
+  document.getElementById('confirmMsg').textContent   =
+    type === 'cat'
+      ? 'This will permanently delete the category. Make sure no dishes use it.'
+      : 'This will permanently remove the dish from your menu.';
+  A.confirmCb = async () => {
+    const url = type === 'cat' ? `/api/categories/${id}` : `/api/menu/${id}`;
+    const r = await api('DELETE', url);
+    if (!r?.success) { closeConfirm(); toast(r?.message || 'Delete failed', 'error'); return; }
+    closeConfirm();
+    await loadAll();
+    if (type === 'cat') renderCats();
+    else { renderDishes(); buildDishCatFilter(); }
+    renderDashboard();
+    toast(`"${name}" deleted`, 'success');
+  };
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+function closeConfirm() { document.getElementById('confirmOverlay').classList.remove('open'); A.confirmCb = null; }
+function runConfirm()   { if (A.confirmCb) A.confirmCb(); }
+
+/* ════════════════════════════════════════════════════════════
+   UTILS
+══════════════════════════════════════════════════════════════*/
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"');
+}
+
+function fmtPrice(p) {
+  const s = A.settings; const n = parseFloat(p).toFixed(2);
+  return (s.currencyPosition === 'after') ? `${n}${s.currency||'$'}` : `${s.currency||'$'}${n}`;
+}
+
+function previewFile(input, previewId) {
+  if (!input.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const el = document.getElementById(previewId);
+    el.src = e.target.result; el.style.display = 'block';
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+let toastId = 0;
+function toast(msg, type = 'success') {
+  const stack = document.getElementById('toastStack');
+  const id = ++toastId;
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  el.id = `toast-${id}`;
+  stack.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 400); }, 3500);
+}
+
+// Close modals on backdrop click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+
+/* ════════════════════════════════════════════════════════════
+   STARTUP
+══════════════════════════════════════════════════════════════*/
+(async () => {
+  if (!A.token) return;
+  try {
+    const r = await fetch('/api/auth/verify', { headers: { Authorization: `Bearer ${A.token}` } }).then(r => r.json());
+    if (r.success) { A.username = r.username; startApp(); }
+    else localStorage.removeItem('hmToken');
+  } catch {}
+})();
+</script>
+</body>
+</html>
+

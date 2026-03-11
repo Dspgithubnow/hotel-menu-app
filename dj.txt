@@ -1,0 +1,9 @@
+this is to create local database
+
+1. mkdir -p newdj/dj_fixed_updated/dj_modified/data/db
+2. mongod --dbpath newdj/dj_fixed_updated/dj_modified/data/db --logpath newdj/dj_fixed_updated/dj_modified/data/mongod.log --fork
+
+this is for starting the server
+
+3. npm start
+
